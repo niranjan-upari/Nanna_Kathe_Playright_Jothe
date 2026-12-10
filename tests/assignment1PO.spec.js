@@ -4,6 +4,7 @@ const {test, expect} = require('@playwright/test');
 const {LoginPage} = require('../pageobjects/LoginPage')
 const {DashboardPage} = require('../pageobjects/DashboardPage')
 const{CartPage} = require('../pageobjects/CartPage')
+const{AddressDetailsPage} = require('../pageobjects/AddressDetailsPage')
 //import{test, expect} from '@playwright/test'
 
 test('Assignment 1 - test', async({page})=>{
@@ -11,6 +12,7 @@ test('Assignment 1 - test', async({page})=>{
     const userName = "ViratAnushka@gmail.com";
     const password = "Va@12345";
     const productName = "ZARA COAT 3";
+    const countryName = "ind";
 
     const loginPage = new LoginPage(page)
     await loginPage.goto() //navigate to the login page
@@ -30,22 +32,13 @@ test('Assignment 1 - test', async({page})=>{
     await cartPage.clickCheckout() //click on checkout button
 
     //Country selection----------Dynamic dropdown handling
-    await page.locator("[placeholder*='Country']").pressSequentially("ind",{ delay: 150 })
-    const dropdown = page.locator(".ta-item")
-    await dropdown.first().waitFor()
-    const dropdwncount = await dropdown.count()
-    for(let i=0; i<dropdwncount; ++i)
-    {   
-        let text =await dropdown.nth(i).textContent()
-        if(text.trim() === "India")
-        {
-            await dropdown.nth(i).click()
-            break;
-        }
-    }
-    //await page.pause();
-    expect(page.locator(".user__name>label")).toHaveText(userName) //assertion to check the email is correct in checkout page or not
-    await page.locator("text =Place Order").click() //click on place order button
+
+    const addressDetailsPage = new AddressDetailsPage(page);
+    await addressDetailsPage.selectCountry(countryName); //select the country from the dropdown 
+    await addressDetailsPage.checkUserName(userName) //check the username in checkout page
+    await addressDetailsPage.clickPlaceOrder() //click on place order button
+
+    
     await expect(page.locator(".hero-primary")).toHaveText(" Thankyou for the order. ") //assertion to check the order is placed successfully or not
     const orderId = await page.locator(".em-spacer-1 .ng-star-inserted").textContent() //get the order id from the confirmation page
     console.log("orderId", orderId) //print the order id in console
