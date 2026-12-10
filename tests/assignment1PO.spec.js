@@ -3,6 +3,7 @@
 const {test, expect} = require('@playwright/test');
 const {LoginPage} = require('../pageobjects/LoginPage')
 const {DashboardPage} = require('../pageobjects/DashboardPage')
+const{CartPage} = require('../pageobjects/CartPage')
 //import{test, expect} from '@playwright/test'
 
 test('Assignment 1 - test', async({page})=>{
@@ -21,12 +22,12 @@ test('Assignment 1 - test', async({page})=>{
 
     //await page.pause()
      // click on cart button
-    await page.locator("div li").last().waitFor() // wait for catItem to load
-    const bool = await page.locator("h3:has-text('ZARA COAT 3')").isVisible() // check the item title is visible in cart page
-    expect(bool).toBeTruthy() //assertion to check the item is present in cart page or not
-
-    //checkout
-    await page.locator("text=Checkout").click()
+     // wait for catItem to load
+    const cartPage = new CartPage(page)
+    await cartPage.waitForlastCartItemToLoad()
+    await cartPage.isCartItemVisible() //check the item is visible in cart page or not
+    expect(await cartPage.isCartItemVisible()).toBeTruthy() //assertion to check the item is present in cart page or not
+    await cartPage.clickCheckout() //click on checkout button
 
     //Country selection----------Dynamic dropdown handling
     await page.locator("[placeholder*='Country']").pressSequentially("ind",{ delay: 150 })

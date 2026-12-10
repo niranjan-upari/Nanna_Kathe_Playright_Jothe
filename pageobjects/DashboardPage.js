@@ -25,6 +25,7 @@ class DashboardPage{
 
     async navigateToCart(){
         await this.cart.click()
+        //await this.page.locator("div li").last()
     }
 }
 module.exports={DashboardPage}
